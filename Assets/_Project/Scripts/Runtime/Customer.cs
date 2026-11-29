@@ -64,7 +64,7 @@ namespace Pvz.Runtime
                 hat = Instantiate(model, body).transform;
                 hat.name = "CowboyHat";
             }
-            hat.localPosition = new Vector3(0, 1.65f, 0);
+            hat.localPosition = new Vector3(0, 1.72f, 0);
             hat.localRotation = Quaternion.identity;
             hatRenderers = hat.GetComponentsInChildren<MeshRenderer>();
             if (hatBand == null) hatBand = HatMaterial(new Color(0.095f, 0.055f, 0.035f));

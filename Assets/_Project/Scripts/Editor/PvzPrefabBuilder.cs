@@ -18,7 +18,7 @@ namespace Pvz.Editor
 
         private readonly TMP_FontAsset _font;
 
-        private Material _itmoCardboard, _itmoLabel, _hatLeather, _hatBand, _hatBuckle, _counterBody, _counterTop,
+        private Material _itmoCardboard, _itmoLabel, _itmoTopLabel, _hatLeather, _hatBand, _hatBuckle, _counterBody, _counterTop,
             _accent, _boardBack, _zone, _scannerBody, _scannerAccent, _screen, _beam, _skin, _shirt, _eyes, _bubble, _button;
 
         public PvzPrefabBuilder(TMP_FontAsset font)
@@ -33,8 +33,17 @@ namespace Pvz.Editor
             _itmoLabel = Lit("ITMO_Label", Color.white);
             _itmoCardboard.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Resources/ITMO/Cardboard.png"));
             _itmoLabel.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Resources/ITMO/Label.png"));
+            _itmoLabel.SetTextureScale("_BaseMap", new Vector2(-1f, 1f));
+            _itmoLabel.SetTextureOffset("_BaseMap", new Vector2(1f, 0f));
+            _itmoLabel.SetFloat("_Cull", 0f);
             EditorUtility.SetDirty(_itmoCardboard);
             EditorUtility.SetDirty(_itmoLabel);
+            _itmoTopLabel = Lit("ITMO_LabelTop", Color.white);
+            _itmoTopLabel.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Resources/ITMO/Label.png"));
+            _itmoTopLabel.SetTextureScale("_BaseMap", new Vector2(-1f, -1f));
+            _itmoTopLabel.SetTextureOffset("_BaseMap", Vector2.one);
+            _itmoTopLabel.SetFloat("_Cull", 0f);
+            EditorUtility.SetDirty(_itmoTopLabel);
             _hatLeather = Lit("CowboyLeather", Color.white);
             _hatLeather.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Resources/Hats/Hat_0.png"));
             EditorUtility.SetDirty(_hatLeather);
@@ -81,7 +90,8 @@ namespace Pvz.Editor
             visual.transform.localPosition = Vector3.zero;
             visual.transform.localRotation = Quaternion.identity;
             foreach (var renderer in visual.GetComponentsInChildren<MeshRenderer>())
-                renderer.sharedMaterial = renderer.name.Contains("ITMO") ? _itmoLabel : _itmoCardboard;
+                renderer.sharedMaterial = renderer.name == "ITMO_Front" ? _itmoLabel
+                    : renderer.name == "ITMO_Top" ? _itmoTopLabel : _itmoCardboard;
 
             var label = 0.15f;
             var hx = BoxSize.x / 2f + 0.002f;
@@ -362,7 +372,7 @@ namespace Pvz.Editor
             if (hatModel == null) throw new System.IO.FileNotFoundException("The cowboy hat model is missing.");
             var hat = (GameObject)PrefabUtility.InstantiatePrefab(hatModel, body);
             hat.name = "CowboyHat";
-            hat.transform.localPosition = new Vector3(0, 1.65f, 0);
+            hat.transform.localPosition = new Vector3(0, 1.72f, 0);
             hat.transform.localRotation = Quaternion.identity;
             foreach (var renderer in hat.GetComponentsInChildren<MeshRenderer>())
                 renderer.sharedMaterial = renderer.name.Contains("Band") ? _hatBand
@@ -457,15 +467,15 @@ namespace Pvz.Editor
             var bagSide = Lit("BagSide", new Color(0.02f, 0.48f, 0.75f), 0.5f);
             var print = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesDir}/ITMO_Bag.png");
             if (print == null) throw new System.IO.FileNotFoundException("The ITMO bag texture is missing.");
-            var backPrint = Unlit("BagPrint", Color.white, print);
-            var frontPrint = Unlit("BagPrintFront", Color.white, print);
-            frontPrint.SetTextureScale("_BaseMap", new Vector2(-1f, 1f));
-            frontPrint.SetTextureOffset("_BaseMap", new Vector2(1f, 0f));
+            var bagPrint = Unlit("BagPrint", Color.white, print);
+            bagPrint.SetFloat("_Cull", 0f);
+            bagPrint.SetTextureScale("_BaseMap", new Vector2(-1f, 1f));
+            bagPrint.SetTextureOffset("_BaseMap", new Vector2(1f, 0f));
             Primitive(PrimitiveType.Cube, "Body", root.transform, Vector3.zero, size, bagSide);
             Primitive(PrimitiveType.Quad, "PrintFront", root.transform, new Vector3(0f, 0f, -size.z / 2f - 0.001f),
-                new Vector3(size.x, size.y, 1f), frontPrint, localRot: Quaternion.Euler(0f, 180f, 0f));
+                new Vector3(size.x, size.y, 1f), bagPrint, localRot: Quaternion.Euler(0f, 180f, 0f));
             Primitive(PrimitiveType.Quad, "PrintBack", root.transform, new Vector3(0f, 0f, size.z / 2f + 0.001f),
-                new Vector3(size.x, size.y, 1f), backPrint);
+                new Vector3(size.x, size.y, 1f), bagPrint);
             Primitive(PrimitiveType.Cube, "HandleL", root.transform, new Vector3(-0.06f, size.y / 2f + 0.03f, 0f), new Vector3(0.015f, 0.06f, 0.015f), bagMat);
             Primitive(PrimitiveType.Cube, "HandleR", root.transform, new Vector3(0.06f, size.y / 2f + 0.03f, 0f), new Vector3(0.015f, 0.06f, 0.015f), bagMat);
             Primitive(PrimitiveType.Cube, "HandleTop", root.transform, new Vector3(0f, size.y / 2f + 0.06f, 0f), new Vector3(0.135f, 0.015f, 0.015f), bagMat);
