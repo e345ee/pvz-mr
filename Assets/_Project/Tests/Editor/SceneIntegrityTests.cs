@@ -32,6 +32,7 @@ namespace Pvz.Editor.Tests
         [TestCase(typeof(CounterSkin))]
         [TestCase(typeof(CareerKeeper))]
         [TestCase(typeof(HandScanner))]
+        [TestCase(typeof(SecretPistol))]
         [TestCase(typeof(CounterBoard))]
         [TestCase(typeof(ShiftSummaryPanel))]
         [TestCase(typeof(MrSessionSetup))]

@@ -207,6 +207,47 @@ namespace Pvz.Editor
             return SavePrefab(root, "HandScanner");
         }
 
+        public string Pistol()
+        {
+            var root = new GameObject("SecretPistol");
+            var body = root.AddComponent<Rigidbody>();
+            body.mass = 0.5f;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            var collider = root.AddComponent<BoxCollider>();
+            collider.center = new Vector3(0f, -0.01f, 0f);
+            collider.size = new Vector3(0.07f, 0.17f, 0.23f);
+
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Resources/Secret/SecretPistol.fbx");
+            if (model == null) throw new System.IO.FileNotFoundException("The secret pistol model is missing.");
+            var visual = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+            visual.name = "PistolModel";
+            var metal = Lit("PistolMetal", new Color(0.12f, 0.15f, 0.18f), 0.3f);
+            var grip = Lit("PistolGrip", new Color(0.25f, 0.15f, 0.10f), 0.5f);
+            var accent = Lit("PistolAccent", new Color(0.49f, 0.53f, 0.55f), 0.2f);
+            foreach (var renderer in visual.GetComponentsInChildren<MeshRenderer>())
+                renderer.sharedMaterial = renderer.name.Contains("Grip") || renderer.name.Contains("Magazine") ? grip
+                    : renderer.name.Contains("Trigger") || renderer.name.Contains("Sight") || renderer.name.Contains("Muzzle") ? accent : metal;
+
+            var muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(root.transform, false);
+            muzzle.localPosition = new Vector3(0f, 0.05f, 0.12f);
+            var attach = new GameObject("Attach").transform;
+            attach.SetParent(root.transform, false);
+            attach.localPosition = new Vector3(0f, -0.055f, -0.055f);
+            var grab = root.AddComponent<XRGrabInteractable>();
+            grab.attachTransform = attach;
+            grab.useDynamicAttach = false;
+            grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+            grab.throwOnDetach = false;
+            grab.farAttachMode = UnityEngine.XR.Interaction.Toolkit.Attachment.InteractableFarAttachMode.Near;
+            var audio = root.AddComponent<AudioSource>();
+            audio.playOnAwake = false;
+            audio.spatialBlend = 1f;
+            root.AddComponent<SecretPistol>().Configure(muzzle, null);
+            return SavePrefab(root, "SecretPistol");
+        }
+
         /// <summary>Confetti that bursts up from the handover zone and falls back (emitted on demand, never looping).</summary>
         private static ParticleSystem Confetti(Transform zone)
         {
@@ -341,6 +382,11 @@ namespace Pvz.Editor
             var root = new GameObject("Customer");
             var body = new GameObject("Body").transform;
             body.SetParent(root.transform, false);
+            var hitBox = body.gameObject.AddComponent<CapsuleCollider>();
+            hitBox.center = new Vector3(0f, 1.0f, 0f);
+            hitBox.height = 1.5f;
+            hitBox.radius = 0.25f;
+            hitBox.isTrigger = true; // shot target without pushing boxes or blocking the scanner's solid-only ray
 
             var torso = Primitive(PrimitiveType.Capsule, "Torso", body, new Vector3(0, 1.0f, 0), new Vector3(0.42f, 0.5f, 0.3f), _shirt);
             Primitive(PrimitiveType.Capsule, "Legs", body, new Vector3(0, 0.42f, 0), new Vector3(0.32f, 0.42f, 0.24f), _counterBody);
